@@ -94,7 +94,8 @@
                 this.bus.emit('pickup-potion', { heal: p.hp - before, hp: p.hp, maxHp: p.maxHp });
             } else if (item === C.ITEM.SWORD) {
                 p.atk += C.SWORD_BONUS;
-                this.bus.emit('pickup-sword', { bonus: C.SWORD_BONUS, atk: p.atk });
+                p.swords = (typeof p.swords === 'number' ? p.swords : 0) + 1;
+                this.bus.emit('pickup-sword', { bonus: C.SWORD_BONUS, atk: p.atk, swords: p.swords });
             }
             delete this.map.items[k];
         }

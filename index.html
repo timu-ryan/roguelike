@@ -25,7 +25,7 @@ h1 { font-family: "Playfair Display"; font-size: 30px; padding: 10px 0px; margin
 .field .tile .health { background-color: #ff0000; z-index: 11; position: absolute; left: 0px; top: 0px; height: 3px; }
 .field .tileP .health { background-color: #00ff00; z-index: 11; position: absolute; left: 0px; top: 0px; height: 3px; }
 .inventory-box { border: 2px solid #d0d0d0; float: left; }
-.inventory { position: relative; width: 800px; height: 32px; }
+.inventory { position: relative; width: 800px; height: 72px; }
 .cl { clear: both; display: block; }
 
 .sidebar-box { border: 2px solid #d0d0d0; float: left; margin-left: 12px; }
@@ -42,7 +42,15 @@ h1 { font-family: "Playfair Display"; font-size: 30px; padding: 10px 0px; margin
 		<div class="sidebar-box"><div id="log" class="log"></div></div>
 		<div class="cl"></div>
 		<h1>Инвентарь</h1>
-		<div class="inventory-box"><div class="inventory"></div></div>
+		<div class="inventory-box">
+			<div class="inventory">
+				<div id="inv-stats" style="padding:6px 8px; font:14px/1.4 Ubuntu,Arial,sans-serif">
+					HP: <span id="inv-hp">—</span><br>
+					Мечи: <span id="inv-swords">—</span><br>
+					Урон: <span id="inv-atk">—</span>
+				</div>
+			</div>
+		</div>
 
 		<script src="js/constants.js"></script>
 		<script src="js/utils.js"></script>
@@ -53,6 +61,7 @@ h1 { font-family: "Playfair Display"; font-size: 30px; padding: 10px 0px; margin
 		<script src="js/renderer.js"></script>
 		<script src="js/input.js"></script>
 		<script src="js/log.js"></script>
+		<script src="js/inventory.js"></script>
 		<script src="js/game.js"></script>
 		<script src="js/index.js"></script>
 	</body>

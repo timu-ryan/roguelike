@@ -28,6 +28,7 @@
 
     Entities.prototype.spawnPlayer = function (x, y) {
         var p = new Entity({ type: 'player', x: x, y: y, maxHp: C.HERO_MAX_HP, hp: C.HERO_MAX_HP, atk: C.HERO_BASE_ATK });
+        p.swords = 0;
         this.player = p;
         this.map.occupied[U.key(x, y)] = true;
         return p;
