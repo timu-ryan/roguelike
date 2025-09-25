@@ -39,18 +39,21 @@
         for (i = 0; i < C.ENEMY_COUNT; i++) {
             cell = this.map.randomEmptyCell();
             if (!cell) break;
-            this.entities.spawnEnemy(cell.x, cell.y);
+            var e = this.entities.spawnEnemy(cell.x, cell.y);
+            this.bus.emit('enemy-spawn', { x: e.x, y: e.y });
         }
     };
 
 
     Game.prototype._placePlayer = function () {
         var cell = this.map.randomEmptyCell();
-        this.entities.spawnPlayer(cell.x, cell.y);
+        var p = this.entities.spawnPlayer(cell.x, cell.y);
+        this.bus.emit('player-spawn', { x: p.x, y: p.y });
     };
 
 
     Game.prototype.init = function () {
+        this.bus.emit('game-init-start');
         this.map.generate();
         this._placeItems();
         this._placeEnemies();
@@ -59,6 +62,7 @@
 
         this.renderer.render();
         this.input.enable();
+        this.bus.emit('game-init-done');
     };
 
     Game.prototype._tryMovePlayer = function (dx, dy) {
@@ -78,16 +82,19 @@
         delete this.map.occupied[U.key(p.x, p.y)];
         p.x = nx; p.y = ny;
         this.map.occupied[U.key(p.x, p.y)] = true;
-
+        this.bus.emit('player-move', { x: p.x, y: p.y });
 
         // подбор предметов
         var k = U.key(nx, ny);
         var item = this.map.items[k] || 0;
         if (item) {
             if (item === C.ITEM.POTION) {
+                var before = p.hp;
                 p.hp = U.clamp(p.hp + C.POTION_HEAL, 0, p.maxHp);
+                this.bus.emit('pickup-potion', { heal: p.hp - before, hp: p.hp, maxHp: p.maxHp });
             } else if (item === C.ITEM.SWORD) {
                 p.atk += C.SWORD_BONUS;
+                this.bus.emit('pickup-sword', { bonus: C.SWORD_BONUS, atk: p.atk });
             }
             delete this.map.items[k];
         }
@@ -102,7 +109,12 @@
             var nx = p.x + dirs[i].x, ny = p.y + dirs[i].y;
             var e = this.entities.entityAt(nx, ny);
             if (e && e.type === 'enemy' && e.isAlive()) {
+                var before = e.hp;
                 e.hp = Math.max(0, e.hp - p.atk);
+                this.bus.emit('player-hit', { x: e.x, y: e.y, damage: before - e.hp, hp: e.hp });
+                if (e.hp === 0) {
+                    this.bus.emit('enemy-die', { x: e.x, y: e.y });
+                }
             }
         }
         this.entities.removeDead();
@@ -113,7 +125,9 @@
         for (var i = 0; i < this.entities.enemies.length; i++) {
             var e = this.entities.enemies[i];
             if (e.isAlive() && U.manhattan(e.x, e.y, p.x, p.y) === 1) {
+                var before = p.hp;
                 p.hp = Math.max(0, p.hp - e.atk);
+                this.bus.emit('enemy-hit', { damage: before - p.hp, hp: p.hp });
             }
         }
     };
@@ -130,6 +144,7 @@
         if (!this.entities.player.isAlive()) {
             this.gameOver = true;
             this.input.disable();
+            this.bus.emit('game-over');
             alert('Вы пали в бою. Игра окончена.');
         }
     };
