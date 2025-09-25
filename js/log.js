@@ -29,6 +29,12 @@
 
         bus.on('enemy-hit', function (d) { line('Враг ударил героя на '+d.damage+' HP ('+d.hp+' осталось).', 'bad'); });
         bus.on('game-over', function () { line('Вы пали в бою. Игра окончена.', 'bad'); });
+
+        bus.on('game-restart', function () {
+            line('------------------');
+            line('|-- новая игра --|');
+            line('------------------');
+        });
     }
 
 

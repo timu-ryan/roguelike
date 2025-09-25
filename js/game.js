@@ -8,7 +8,12 @@
     function Game() {
         this.bus = new root.RL.Bus();
         this.$field = $('.field');
-
+        this.$overlay = $('#overlay');
+        this.$btnRestart = $('#btn-restart');
+        var self = this;
+        this.$btnRestart.off('click.rl').on('click.rl', function () {
+            self.restart();
+        });
 
         this.map = new root.RL.Map(C.COLS, C.ROWS);
         this.entities = new root.RL.Entities(this.map);
@@ -146,9 +151,26 @@
             this.gameOver = true;
             this.input.disable();
             this.bus.emit('game-over');
-            alert('Вы пали в бою. Игра окончена.');
+            this.$overlay.addClass('show');
         }
     };
+
+
+    Game.prototype.restart = function () {
+        this.$overlay.removeClass('show');
+
+        this.bus.emit('game-restart');
+
+        this.gameOver = false;
+
+        this.map = new RL.Map(RL.C.COLS, RL.C.ROWS);
+        this.entities = new RL.Entities(this.map);
+        this.ai = new RL.AI(this.entities);
+        this.renderer = new RL.Renderer(this.$field, this.map, this.entities);
+
+        this.init();
+    };
+
 
     Game.prototype.handleInput = function (code) {
         if (this.gameOver) return;

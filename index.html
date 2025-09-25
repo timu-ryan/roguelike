@@ -34,6 +34,14 @@ h1 { font-family: "Playfair Display"; font-size: 30px; padding: 10px 0px; margin
 .log .line.good { color:#7CFC00; }
 .log .line.bad { color:#ff6b6b; }
 .log .line.info { color:#87cefa; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 9999; }
+.overlay.show { display: flex; }
+.modal { background:#111; border:2px solid #d0d0d0; padding:20px 24px; width: 360px; text-align:center; font-family: Ubuntu, Arial, sans-serif; }
+.modal h2 { margin: 0 0 8px; font-size: 22px; }
+.modal p { margin: 0 0 16px; color:#ccc; }
+.btn { display:inline-block; padding:10px 16px; border:1px solid #d0d0d0; background:#222; color:#fff; cursor:pointer; }
+.btn:hover { background:#333; }
 </style>
 	</head>
 	<body>
@@ -49,6 +57,14 @@ h1 { font-family: "Playfair Display"; font-size: 30px; padding: 10px 0px; margin
 					Мечи: <span id="inv-swords">—</span><br>
 					Урон: <span id="inv-atk">—</span>
 				</div>
+			</div>
+		</div>
+
+		<div id="overlay" class="overlay">
+			<div class="modal">
+				<h2>Игра окончена</h2>
+				<p>Вы пали в бою. Попробуете ещё раз?</p>
+				<button id="btn-restart" class="btn">Начать заново</button>
 			</div>
 		</div>
 
