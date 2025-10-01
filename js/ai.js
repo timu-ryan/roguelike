@@ -10,8 +10,9 @@
     ];
 
 
-    function AI(entities) {
+    function AI(entities, bus) {
         this.entities = entities;
+        this.bus = bus;
     }
 
 
@@ -25,9 +26,11 @@
             if (!e.isAlive()) continue;
 
 
-            // атака, если рядом
+            // атака, если рядом (один раз до движения)
             if (U.manhattan(e.x, e.y, player.x, player.y) === 1) {
+                var before = player.hp;
                 player.hp = Math.max(0, player.hp - e.atk);
+                if (this.bus) this.bus.emit('enemy-hit', { damage: before - player.hp, hp: player.hp });
                 continue; // если бил, не двигается
             }
 
@@ -43,9 +46,11 @@
             }
 
 
-            // если после движения рядом с героем — бьём
+            // если после движения рядом с героем — бьём (всё ещё один раз за ход)
             if (U.manhattan(e.x, e.y, player.x, player.y) === 1 && player.isAlive()) {
+                var before2 = player.hp;
                 player.hp = Math.max(0, player.hp - e.atk);
+                if (this.bus) this.bus.emit('enemy-hit', { damage: before2 - player.hp, hp: player.hp });
             }
         }
     };

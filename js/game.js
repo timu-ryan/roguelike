@@ -17,7 +17,7 @@
 
         this.map = new root.RL.Map(C.COLS, C.ROWS);
         this.entities = new root.RL.Entities(this.map);
-        this.ai = new root.RL.AI(this.entities);
+        this.ai = new root.RL.AI(this.entities, this.bus);
         this.renderer = new root.RL.Renderer(this.$field, this.map, this.entities);
         this.input = new root.RL.Input(this);
 
@@ -126,26 +126,10 @@
         this.entities.removeDead();
     };
 
-    Game.prototype._enemiesAttackIfAdjacent = function () {
-        var p = this.entities.player;
-        for (var i = 0; i < this.entities.enemies.length; i++) {
-            var e = this.entities.enemies[i];
-            if (e.isAlive() && U.manhattan(e.x, e.y, p.x, p.y) === 1) {
-                var before = p.hp;
-                p.hp = Math.max(0, p.hp - e.atk);
-                this.bus.emit('enemy-hit', { damage: before - p.hp, hp: p.hp });
-            }
-        }
-    };
-
 
     Game.prototype._afterPlayerAction = function () {
-        // враги сначала бьют вблизи, затем ходят
-        this._enemiesAttackIfAdjacent();
-        if (this.entities.player.isAlive()) {
-            this.ai.stepAll();
-        }
-
+        // Ход врагов (атаки обрабатывает AI внутри)
+        if (this.entities.player.isAlive()) this.ai.stepAll();
 
         if (!this.entities.player.isAlive()) {
             this.gameOver = true;
@@ -165,7 +149,7 @@
 
         this.map = new RL.Map(RL.C.COLS, RL.C.ROWS);
         this.entities = new RL.Entities(this.map);
-        this.ai = new RL.AI(this.entities);
+        this.ai = new root.RL.AI(this.entities, this.bus);
         this.renderer = new RL.Renderer(this.$field, this.map, this.entities);
 
         this.init();
